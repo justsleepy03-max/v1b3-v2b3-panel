@@ -6,13 +6,15 @@
   <title>V1B3 &amp; V2B3 FM Admin Panel</title>
   <style>
     :root {
-      --bg: #0f1116;
-      --panel: #161922;
-      --card: #1c202c;
-      --border: #2b3142;
+      --bg: #0b0d13;
+      --panel: #121622;
+      --card: #171c2b;
+      --border: #283047;
       --text: #eef1f7;
       --muted: #9aa3b8;
       --accent: #ef4444;
+      --v1: #6366f1;
+      --v2: #f43f5e;
       --green: #22c55e;
       --blue: #5865f2;
     }
@@ -20,56 +22,183 @@
     body {
       margin: 0;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
+      background:
+        radial-gradient(950px 440px at 72% -10%, rgba(99, 102, 241, 0.16), transparent 60%),
+        var(--bg);
       color: var(--text);
       display: flex;
       min-height: 100vh;
     }
     aside {
-      width: 250px;
-      background: var(--panel);
+      width: 256px;
+      background: rgba(18, 22, 34, 0.94);
       border-right: 1px solid var(--border);
       padding: 16px 12px;
       flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
     }
-    .brand { font-weight: 700; font-size: 16px; padding: 4px 8px 14px; border-bottom: 1px solid var(--border); }
-    .group-label { font-size: 11px; letter-spacing: .08em; color: var(--muted); text-transform: uppercase; margin: 14px 8px 6px; }
+    .brand {
+      font-weight: 700;
+      font-size: 16px;
+      padding: 4px 8px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.18);
+      color: #c7d2fe;
+      border: 1px solid rgba(99, 102, 241, 0.4);
+    }
+    .badge.v2 {
+      background: rgba(244, 63, 94, 0.18);
+      color: #fecdd3;
+      border-color: rgba(244, 63, 94, 0.4);
+    }
+    .group-label {
+      font-size: 11px;
+      letter-spacing: .08em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin: 14px 8px 6px;
+    }
     .nav-btn {
-      width: 100%; text-align: left; background: none; border: 0; color: var(--text);
-      padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 14px; display: block;
+      width: 100%;
+      text-align: left;
+      background: none;
+      border: 0;
+      color: var(--text);
+      padding: 9px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 14px;
+      display: block;
+      margin-bottom: 2px;
     }
-    .nav-btn:hover, .nav-btn.active { background: var(--card); color: #fff; }
-    main { flex: 1; padding: 20px 24px; max-width: 1200px; }
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.04); }
+    .nav-btn.active {
+      background: rgba(99, 102, 241, 0.15);
+      border-left: 3px solid var(--v1);
+      padding-left: 9px;
+      color: #fff;
+      font-weight: 600;
+    }
+    .sidebar-foot {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    main { flex: 1; padding: 22px 26px; max-width: 1220px; }
     .topbar {
-      display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
       margin-bottom: 18px;
     }
+    .status-row { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
     .actions { display: flex; flex-wrap: wrap; gap: 8px; }
     button, .btn-label {
-      background: var(--card); color: var(--text); border: 1px solid var(--border);
-      padding: 7px 12px; border-radius: 6px; cursor: pointer; font-size: 13px;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 13px;
     }
-    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
-    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    button:hover, .btn-label:hover { border-color: #3f4b6e; }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap: 14px; }
+    .card {
+      position: relative;
+      overflow: hidden;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+      transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: #3d496b;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.3);
+    }
+    .card.is-on::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--v1), var(--v2));
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .muted { color: var(--muted); font-size: 13px; }
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      display: inline-block; margin-right: 7px; background: #5a647d;
+    }
+    .dot.on { background: var(--green); box-shadow: 0 0 8px rgba(34, 197, 94, 0.7); }
+    .switch { position: relative; width: 42px; height: 24px; display: inline-block; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; inset: 0; border-radius: 999px;
+      background: #2d354d; transition: .2s;
+    }
+    .slider::before {
+      content: ""; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px;
+      border-radius: 50%; background: #fff; transition: .2s;
+    }
+    input:checked + .slider { background: var(--green); }
+    input:checked + .slider::before { transform: translateX(18px); }
     .embed-preview {
-      border-left: 4px solid var(--blue); background: var(--panel);
-      padding: 14px; border-radius: 8px; margin-top: 12px;
+      border-left: 4px solid var(--blue);
+      background: var(--panel);
+      padding: 14px;
+      border-radius: 8px;
+      margin-top: 14px;
     }
     .row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
     input, textarea, select {
-      width: 100%; background: var(--panel); color: var(--text); border: 1px solid var(--border);
-      border-radius: 6px; padding: 8px 10px; font-size: 13px;
+      width: 100%;
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-size: 13px;
     }
-    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; background: var(--panel); border: 1px solid var(--border); }
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+    }
     .hidden { display: none; }
   </style>
 </head>
 <body>
   <aside>
-    <div class="brand">V1B3 &amp; V2B3 FM</div>
+    <div class="brand">
+      <span>V1B3 &amp; V2B3 FM</span>
+      <span id="bot-badge" class="badge">V1B3</span>
+    </div>
     <div class="group-label">Core</div>
     <button class="nav-btn active" data-view="modules">Modules</button>
     <button class="nav-btn" data-view="rpg">RPG &amp; Quests</button>
@@ -77,13 +206,20 @@
     <button class="nav-btn" data-view="streams">Stream Alerts</button>
     <div class="group-label">Social Pulls</div>
     <button class="nav-btn" data-view="streams">YouTube / Twitch / Kick</button>
+    <div class="sidebar-foot">
+      <div id="module-summary">0 / 0 modules active</div>
+      <div style="margin-top:4px;">Prefix: <code>v!</code> · Static JSON</div>
+    </div>
   </aside>
 
   <main>
     <div class="topbar">
       <div>
         <h2 id="view-title" style="margin:0;">Modules</h2>
-        <div id="sync-status" class="muted">Static JSON + localStorage draft mode</div>
+        <div class="status-row">
+          <span id="source-pill" class="pill">Fallback data</span>
+          <span id="sync-status" class="muted">Static JSON + localStorage draft mode</span>
+        </div>
       </div>
       <div class="actions">
         <select id="bot-select" style="width:auto;">
@@ -103,7 +239,7 @@
         <div class="card" style="flex:1; min-width:260px;">
           <label class="muted">Player Snapshot</label>
           <select id="player-select" style="margin-top:6px;"></select>
-          <div id="player-balances" class="row" style="margin-top:10px;"></div>
+          <div id="player-balances" class="row" style="margin-top:12px;"></div>
         </div>
         <div class="card" style="flex:1; min-width:260px;">
           <div class="card-head"><strong>Live Cooldowns</strong><button id="sim-reset-btn">Simulate Ready</button></div>
@@ -175,16 +311,26 @@
     let state = structuredClone(FALLBACK);
 
     async function init() {
-      for (const [key, path] of [["modules", "./data/bot_config.json"], ["embed", "./data/updates.json"], ["rpg", "./data/rpg_status.json"]]) {
+      let loadedFiles = 0;
+      for (const [key, path] of [
+        ["modules", "./data/bot_config.json"],
+        ["embed", "./data/updates.json"],
+        ["rpg", "./data/rpg_status.json"]
+      ]) {
         try {
           const res = await fetch(path, { cache: "no-store" });
-          if (res.ok) state[key] = await res.json();
+          if (res.ok) {
+            state[key] = await res.json();
+            loadedFiles++;
+          }
         } catch {}
       }
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
         if (saved) state = { ...state, ...saved };
       } catch {}
+      document.getElementById("source-pill").textContent =
+        loadedFiles === 3 ? "data/*.json synced" : `${loadedFiles}/3 JSON files loaded`;
       bindUI();
       renderAll();
       setInterval(renderRpgTimers, 1000);
@@ -207,7 +353,7 @@
           document.getElementById("view-title").textContent = btn.textContent;
         };
       });
-      document.getElementById("bot-select").onchange = e => { state.bot = e.target.value; saveDraft(); renderModules(); };
+      document.getElementById("bot-select").onchange = e => { state.bot = e.target.value; saveDraft(); renderBotBadge(); renderModules(); };
       document.getElementById("embed-title").oninput = e => { state.embed.title = e.target.value; saveDraft(); renderEmbed(); };
       document.getElementById("embed-channel").oninput = e => { state.embed.channel = e.target.value; saveDraft(); renderEmbed(); };
       document.getElementById("embed-desc").oninput = e => { state.embed.desc = e.target.value; saveDraft(); renderEmbed(); };
@@ -247,8 +393,16 @@
       return state.rpg?.players?.[id];
     }
 
+    function renderBotBadge() {
+      const badge = document.getElementById("bot-badge");
+      const isV2 = state.bot === "v2b3";
+      badge.textContent = isV2 ? "V2B3 FM" : "V1B3";
+      badge.className = isV2 ? "badge v2" : "badge";
+    }
+
     function renderAll() {
       document.getElementById("bot-select").value = state.bot || "v1b3";
+      renderBotBadge();
       renderModules();
       renderEmbed();
       renderStreams();
@@ -260,20 +414,27 @@
 
     function renderModules() {
       const list = state.modules?.[state.bot] || [];
+      const activeCount = list.filter(m => m.enabled).length;
+      document.getElementById("module-summary").textContent = `${activeCount} / ${list.length} modules active`;
       const wrap = document.getElementById("view-modules");
       wrap.innerHTML = list.map((m, idx) => `
-        <div class="card">
+        <div class="card ${m.enabled ? "is-on" : ""}">
           <div class="card-head">
-            <strong>${m.name}</strong>
-            <input type="checkbox" ${m.enabled ? "checked" : ""} data-idx="${idx}" />
+            <strong><span class="dot ${m.enabled ? "on" : ""}"></span>${m.name}</strong>
+            <label class="switch">
+              <input type="checkbox" ${m.enabled ? "checked" : ""} data-idx="${idx}" />
+              <span class="slider"></span>
+            </label>
           </div>
           <p class="muted">${m.desc}</p>
+          <span class="pill">${state.bot.toUpperCase()} · v!</span>
         </div>
       `).join("");
       wrap.querySelectorAll("input[type=checkbox]").forEach(cb => {
         cb.onchange = () => {
           list[Number(cb.dataset.idx)].enabled = cb.checked;
           saveDraft();
+          renderModules();
         };
       });
     }
