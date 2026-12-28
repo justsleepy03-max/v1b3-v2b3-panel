@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>V1B3 &amp; V2B3 FM Admin Panel</title>
+  <style>
+    :root {
+      --bg: #0f1116;
+      --panel: #161922;
+      --card: #1c202c;
+      --border: #2b3142;
+      --text: #eef1f7;
+      --muted: #9aa3b8;
+      --accent: #ef4444;
+      --green: #22c55e;
+      --blue: #5865f2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+    }
+    aside {
+      width: 250px;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 16px 12px;
+      flex-shrink: 0;
+    }
+    .brand { font-weight: 700; font-size: 16px; padding: 4px 8px 14px; border-bottom: 1px solid var(--border); }
+    .group-label { font-size: 11px; letter-spacing: .08em; color: var(--muted); text-transform: uppercase; margin: 14px 8px 6px; }
+    .nav-btn {
+      width: 100%; text-align: left; background: none; border: 0; color: var(--text);
+      padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 14px; display: block;
+    }
+    .nav-btn:hover, .nav-btn.active { background: var(--card); color: #fff; }
+    main { flex: 1; padding: 20px 24px; max-width: 1200px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+      margin-bottom: 18px;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    button, .btn-label {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      padding: 7px 12px; border-radius: 6px; cursor: pointer; font-size: 13px;
+    }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .embed-preview {
+      border-left: 4px solid var(--blue); background: var(--panel);
+      padding: 14px; border-radius: 8px; margin-top: 12px;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+    input, textarea, select {
+      width: 100%; background: var(--panel); color: var(--text); border: 1px solid var(--border);
+      border-radius: 6px; padding: 8px 10px; font-size: 13px;
+    }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; background: var(--panel); border: 1px solid var(--border); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <aside>
+    <div class="brand">V1B3 &amp; V2B3 FM</div>
+    <div class="group-label">Core</div>
+    <button class="nav-btn active" data-view="modules">Modules</button>
+    <button class="nav-btn" data-view="rpg">RPG &amp; Quests</button>
+    <button class="nav-btn" data-view="embeds">Embed Editor</button>
+    <button class="nav-btn" data-view="streams">Stream Alerts</button>
+    <div class="group-label">Social Pulls</div>
+    <button class="nav-btn" data-view="streams">YouTube / Twitch / Kick</button>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div>
+        <h2 id="view-title" style="margin:0;">Modules</h2>
+        <div id="sync-status" class="muted">Static JSON + localStorage draft mode</div>
+      </div>
+      <div class="actions">
+        <select id="bot-select" style="width:auto;">
+          <option value="v1b3">V1B3 (RPG &amp; Core)</option>
+          <option value="v2b3">V2B3 FM (Audio &amp; Alerts)</option>
+        </select>
+        <button class="primary" id="export-btn">Export JSON</button>
+        <label class="btn-label">Import JSON <input id="import-input" type="file" accept=".json" class="hidden" /></label>
+        <button id="reset-btn">Reset Draft</button>
+      </div>
+    </div>
+
+    <section id="view-modules" class="grid-3"></section>
+
+    <section id="view-rpg" class="hidden">
+      <div class="row">
+        <div class="card" style="flex:1; min-width:260px;">
+          <label class="muted">Player Snapshot</label>
+          <select id="player-select" style="margin-top:6px;"></select>
+          <div id="player-balances" class="row" style="margin-top:10px;"></div>
+        </div>
+        <div class="card" style="flex:1; min-width:260px;">
+          <div class="card-head"><strong>Live Cooldowns</strong><button id="sim-reset-btn">Simulate Ready</button></div>
+          <div id="cooldown-list" style="margin-top:10px;"></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px;">
+        <strong>Active &amp; Next Quest</strong>
+        <div id="quest-details" class="muted" style="margin-top:8px;"></div>
+      </div>
+    </section>
+
+    <section id="view-embeds" class="hidden">
+      <div class="card">
+        <div class="row">
+          <div style="flex:1; min-width:220px;"><label class="muted">Title</label><input id="embed-title" /></div>
+          <div style="flex:1; min-width:220px;"><label class="muted">Channel</label><input id="embed-channel" /></div>
+        </div>
+        <div style="margin-top:10px;"><label class="muted">Description</label><textarea id="embed-desc" rows="3"></textarea></div>
+        <div class="embed-preview">
+          <div class="muted" id="preview-channel"></div>
+          <div style="font-weight:700; margin-top:4px;" id="preview-title"></div>
+          <div style="margin-top:4px;" id="preview-desc"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-streams" class="hidden">
+      <div class="grid-3" id="stream-cards"></div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "v1b3_v2b3_panel_draft_v1";
+    const FALLBACK = {
+      bot: "v1b3",
+      modules: {
+        v1b3: [
+          { id: "rvg_economy", name: "RVG Economy", desc: "Isolated Vibe Coins & shop hooks.", enabled: true },
+          { id: "bot_logs", name: "Bot Logs", desc: "Split economy and server log routing.", enabled: true },
+          { id: "afk", name: "AFK", desc: "Member AFK status with v! prefix.", enabled: true },
+          { id: "quests", name: "Biome Quests", desc: "Cooldown timers & next quest tracker.", enabled: true }
+        ],
+        v2b3: [
+          { id: "radio", name: "FM Stream", desc: "24/7 station playback.", enabled: true },
+          { id: "alerts", name: "Live Alerts", desc: "Stream status cards & embeds.", enabled: true }
+        ]
+      },
+      embed: { title: "V1B3 Patch Notes", channel: "#bot-updates", desc: "Added split economy/server logs and v! guide sub-menu." },
+      streams: [
+        { platform: "YouTube", handle: "@justsleepy", status: "RSS + API ready", mode: "Upload & Live" },
+        { platform: "Twitch", handle: "justsleepy", status: "Helix polling", mode: "Live Embed" },
+        { platform: "Kick", handle: "justsleepy", status: "Endpoint check", mode: "Status Card" },
+        { platform: "TikTok", handle: "@justsleepy", status: "Manual / Link", mode: "Fallback" }
+      ],
+      rpg: {
+        players: {
+          justsleepy: {
+            label: "JustSleepy",
+            rpg_coins: 14250,
+            rvg_vibe_coins: 3200,
+            cooldowns: { hunt: Math.floor(Date.now() / 1000) + 900, daily: Math.floor(Date.now() / 1000) + 3600 },
+            quest: { biome: "Black Shroud", current: "Timberline Patrol (2/3)", next: "Cinderwatch Relay" }
+          }
+        }
+      }
+    };
+
+    let state = structuredClone(FALLBACK);
+
+    async function init() {
+      for (const [key, path] of [["modules", "./data/bot_config.json"], ["embed", "./data/updates.json"], ["rpg", "./data/rpg_status.json"]]) {
+        try {
+          const res = await fetch(path, { cache: "no-store" });
+          if (res.ok) state[key] = await res.json();
+        } catch {}
+      }
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (saved) state = { ...state, ...saved };
+      } catch {}
+      bindUI();
+      renderAll();
+      setInterval(renderRpgTimers, 1000);
+    }
+
+    function saveDraft() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      document.getElementById("sync-status").textContent = "Saved to localStorage draft";
+    }
+
+    function bindUI() {
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.onclick = () => {
+          document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          const view = btn.dataset.view;
+          ["modules", "rpg", "embeds", "streams"].forEach(v => {
+            document.getElementById("view-" + v).classList.toggle("hidden", v !== view);
+          });
+          document.getElementById("view-title").textContent = btn.textContent;
+        };
+      });
+      document.getElementById("bot-select").onchange = e => { state.bot = e.target.value; saveDraft(); renderModules(); };
+      document.getElementById("embed-title").oninput = e => { state.embed.title = e.target.value; saveDraft(); renderEmbed(); };
+      document.getElementById("embed-channel").oninput = e => { state.embed.channel = e.target.value; saveDraft(); renderEmbed(); };
+      document.getElementById("embed-desc").oninput = e => { state.embed.desc = e.target.value; saveDraft(); renderEmbed(); };
+      document.getElementById("player-select").onchange = () => renderRpgTimers();
+      document.getElementById("sim-reset-btn").onclick = () => {
+        const p = getCurrentPlayer();
+        if (!p) return;
+        const now = Math.floor(Date.now() / 1000);
+        Object.keys(p.cooldowns).forEach(k => p.cooldowns[k] = now);
+        saveDraft();
+        renderRpgTimers();
+      };
+      document.getElementById("export-btn").onclick = () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = "panel_snapshot.json"; a.click();
+        URL.revokeObjectURL(url);
+      };
+      document.getElementById("import-input").onchange = async e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        state = { ...state, ...JSON.parse(await file.text()) };
+        saveDraft();
+        renderAll();
+      };
+      document.getElementById("reset-btn").onclick = () => {
+        localStorage.removeItem(STORAGE_KEY);
+        state = structuredClone(FALLBACK);
+        renderAll();
+        document.getElementById("sync-status").textContent = "Reset to default snapshot";
+      };
+    }
+
+    function getCurrentPlayer() {
+      const id = document.getElementById("player-select").value;
+      return state.rpg?.players?.[id];
+    }
+
+    function renderAll() {
+      document.getElementById("bot-select").value = state.bot || "v1b3";
+      renderModules();
+      renderEmbed();
+      renderStreams();
+      const sel = document.getElementById("player-select");
+      const players = state.rpg?.players || {};
+      sel.innerHTML = Object.entries(players).map(([id, p]) => `<option value="${id}">${p.label || id}</option>`).join("");
+      renderRpgTimers();
+    }
+
+    function renderModules() {
+      const list = state.modules?.[state.bot] || [];
+      const wrap = document.getElementById("view-modules");
+      wrap.innerHTML = list.map((m, idx) => `
+        <div class="card">
+          <div class="card-head">
+            <strong>${m.name}</strong>
+            <input type="checkbox" ${m.enabled ? "checked" : ""} data-idx="${idx}" />
+          </div>
+          <p class="muted">${m.desc}</p>
+        </div>
+      `).join("");
+      wrap.querySelectorAll("input[type=checkbox]").forEach(cb => {
+        cb.onchange = () => {
+          list[Number(cb.dataset.idx)].enabled = cb.checked;
+          saveDraft();
+        };
+      });
+    }
+
+    function renderEmbed() {
+      const em = state.embed || FALLBACK.embed;
+      document.getElementById("embed-title").value = em.title || "";
+      document.getElementById("embed-channel").value = em.channel || "";
+      document.getElementById("embed-desc").value = em.desc || "";
+      document.getElementById("preview-channel").textContent = em.channel || "";
+      document.getElementById("preview-title").textContent = em.title || "";
+      document.getElementById("preview-desc").textContent = em.desc || "";
+    }
+
+    function renderStreams() {
+      const wrap = document.getElementById("stream-cards");
+      wrap.innerHTML = (state.streams || FALLBACK.streams).map(s => `
+        <div class="card">
+          <div class="card-head"><strong>${s.platform}</strong><span class="pill">${s.mode}</span></div>
+          <div class="muted" style="margin-top:6px;">${s.handle}</div>
+          <div style="margin-top:8px;">${s.status}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderRpgTimers() {
+      const p = getCurrentPlayer();
+      if (!p) return;
+      const now = Math.floor(Date.now() / 1000);
+      document.getElementById("player-balances").innerHTML = `
+        <span class="pill">RPG Coins: ${p.rpg_coins ?? 0}</span>
+        <span class="pill">RVG Vibe Coins: ${p.rvg_vibe_coins ?? 0}</span>
+      `;
+      document.getElementById("cooldown-list").innerHTML = Object.entries(p.cooldowns || {}).map(([name, endsAt]) => {
+        const left = Math.max(0, endsAt - now);
+        const mm = String(Math.floor(left / 60)).padStart(2, "0");
+        const ss = String(left % 60).padStart(2, "0");
+        return `<div style="display:flex;justify-content:space-between;padding:4px 0;"><span>${name}</span><span>${left === 0 ? "Ready" : `${mm}:${ss}`}</span></div>`;
+      }).join("");
+      const q = p.quest || {};
+      document.getElementById("quest-details").innerHTML = `
+        <div><strong>Biome:</strong> ${q.biome || "-"}</div>
+        <div><strong>Current:</strong> ${q.current || "-"}</div>
+        <div><strong>Next Quest:</strong> ${q.next || "-"}</div>
+      `;
+    }
+
+    init();
+  </script>
+</body>
+</html>
